@@ -19,9 +19,11 @@ set(LD_FLAGS
     --specs=nosys.specs
     --specs=nano.specs
     -nostartfiles
+    -lstdc++          # C++ standart kütüphane fonksiyonlarını bağlamak için eklendi
+    -lm
 )
 
-file(GLOB_RECURSE SRC_FILES "src/*.c" "startup/*.c")
+file(GLOB_RECURSE SRC_FILES "src/*.c" "src/*.cpp" "startup/*.c" "startup/*.cpp")
 
 add_executable(${PROJECT_NAME}.elf ${SRC_FILES})
 

@@ -10,6 +10,7 @@ endif
 # Toolchain configuration
 PREFIX = arm-none-eabi-
 CC      = $(PREFIX)gcc
+CXX     = $(PREFIX)g++    # 🛠️ C++ Derleyicisi eklendi
 CP      = $(PREFIX)objcopy
 SZ      = $(PREFIX)size
 HEX     = $(CP) -O ihex
@@ -20,9 +21,12 @@ BUILD_DIR = build
 SRC_DIRS  = src startup
 INC_DIRS  = inc
 
-# Source and Object files
-SRCS = $(foreach dir,$(SRC_DIRS),$(wildcard $(dir)/*.c))
-OBJS = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRCS))
+# Source and Object files (🛠️ Hem .c hem .cpp dosyalarını otomatik tarar)
+SRCS_C   = $(foreach dir,$(SRC_DIRS),$(wildcard $(dir)/*.c))
+SRCS_CPP = $(foreach dir,$(SRC_DIRS),$(wildcard $(dir)/*.cpp))
+
+OBJS = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRCS_C)) \
+       $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(SRCS_CPP))
 
 # CPU and FPU flags
 CPU = -mcpu=cortex-m4
@@ -31,14 +35,14 @@ FLOAT-ABI = -mfloat-abi=hard
 MCU = $(CPU) -mthumb $(FPU) $(FLOAT-ABI)
 
 # Compiler flags
-CFLAGS = $(MCU) $(addprefix -I,$(INC_DIRS)) -O0 -g3 -Wall -Wextra
+CFLAGS   = $(MCU) $(addprefix -I,$(INC_DIRS)) -O0 -g3 -Wall -Wextra
+CXXFLAGS = $(CFLAGS) -std=c++17 -fno-exceptions -fno-rtti # 🛠️ C++ Flagleri (Gömülü için RTTI ve Exception kapatıldı)
 
-# Linker flags
+# Linker flags (🛠️ C++ Standart kütüphaneleri -lstdc++ ve -lm eklendi)
 LDSCRIPT = linker/tm4c123g.ld
-LDFLAGS = $(MCU) -T$(LDSCRIPT) -Wl,-Map=$(BUILD_DIR)/$(TARGET).map --specs=nosys.specs --specs=nano.specs -nostartfiles
+LDFLAGS = $(MCU) -T$(LDSCRIPT) -Wl,-Map=$(BUILD_DIR)/$(TARGET).map --specs=nosys.specs --specs=nano.specs -nostartfiles -lstdc++ -lm
 
 # Flashing Tool Configuration
-# Set FLASH_TOOL to 'openocd' or 'lm4flash'
 FLASH_TOOL ?= openocd
 OPENOCD ?= openocd
 OPENOCD_FLAGS ?= -f board/ek-tm4c123gxl.cfg -c "program $(BUILD_DIR)/$(TARGET).bin verify reset exit"
@@ -52,9 +56,14 @@ $(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)
 	@mkdir -p $(dir $@)
 	$(CC) -c $(CFLAGS) $< -o $@
 
-# Link ELF
-$(BUILD_DIR)/$(TARGET).elf: $(OBJS)
-	$(CC) $(OBJS) $(LDFLAGS) -o $@
+# 🛠️ Compile C++ files (Yeni kural)
+$(BUILD_DIR)/%.o: %.cpp | $(BUILD_DIR)
+	@mkdir -p $(dir $@)
+	$(CXX) -c $(CXXFLAGS) $< -o $@
+
+# Link ELF (🛠️ Buraya | $(BUILD_DIR) eklendi ve CXX ile linkleniyor)
+$(BUILD_DIR)/$(TARGET).elf: $(OBJS) | $(BUILD_DIR)
+	$(CXX) $(OBJS) $(LDFLAGS) -o $@
 	$(SZ) $@
 
 # Generate BIN

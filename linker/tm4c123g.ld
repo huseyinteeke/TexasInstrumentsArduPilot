@@ -25,6 +25,16 @@ SECTIONS
         _etext = .;           /* Define a global symbol at the end of code/flash data */
     } > FLASH
 
+    .init_array :
+    {
+        . = ALIGN(4);
+        __init_array_start = .;
+        KEEP (*(SORT(.init_array.*)))
+        KEEP (*(.init_array))
+        __init_array_end = .;
+    } > FLASH
+
+
     .data : AT(_etext)      /* Assigned globals */
     {
         . = ALIGN(4);
