@@ -1,0 +1,19 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Cortex Debug (OpenOCD)",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/BareMetalLED.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "runToEntryPoint": "main",
+            "servertype": "openocd",
+            "configFiles": [
+                "board/ek-tm4c123gxl.cfg"
+            ],
+            "showDevDebugOutput": "raw",
+            "preLaunchTask": "Build Project" // F5 yapınca otomatik build alması için ekledik
+        }
+    ]
+}
