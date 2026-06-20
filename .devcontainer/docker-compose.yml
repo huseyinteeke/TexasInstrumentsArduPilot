@@ -1,0 +1,12 @@
+version: '3.8'
+services:
+  dev:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    volumes:
+      - ..:/workspaces/TexasInstrumentsArduPilot
+    tty: true
+    privileged: true
+    devices:
+      - "/dev/bus/usb:/dev/bus/usb"

@@ -7,13 +7,15 @@
             "executable": "${workspaceFolder}/build/BareMetalLED.elf",
             "request": "launch",
             "type": "cortex-debug",
-            "runToEntryPoint": "main",
             "servertype": "openocd",
             "configFiles": [
                 "board/ek-tm4c123gxl.cfg"
             ],
-            "showDevDebugOutput": "raw",
-            "preLaunchTask": "Build Project" // F5 yapınca otomatik build alması için ekledik
+            "gdbPath": "/usr/bin/gdb-multiarch",
+            "armToolchainPath": "/usr/bin",
+            "targetId": "tm4c123gh6pm",
+            "runToEntryPoint": "main",
+            "preLaunchTask": "Build Project"
         }
     ]
 }
